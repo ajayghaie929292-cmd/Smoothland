@@ -1,0 +1,27 @@
+name: Build SmoothLand
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unzip the mod
+        run: |
+          if [ -f smoothland.zip ]; then unzip -o smoothland.zip; fi
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.8'
+      - name: Compile
+        run: |
+          if [ ! -d smoothland ]; then echo "Upload smoothland.zip and this will run again."; exit 0; fi
+          cd smoothland
+          gradle build --no-daemon --stacktrace
+      - uses: actions/upload-artifact@v4
+        with:
+          name: smoothland-jar
+          path: smoothland/build/libs/*.jar
+          if-no-files-found: ignore
